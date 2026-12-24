@@ -1,0 +1,38 @@
+<header class="topbar">📚 ReadLater</header>
+
+<main>
+  <h1>Your reading list</h1>
+  <p class="subtitle">Save it now, read it when you have time.</p>
+
+  <form (submit)="$event.preventDefault(); add(url)">
+    <label for="url">Link to save</label>
+    <input #url id="url" type="url" placeholder="https://..." />
+    <button type="submit">Add link</button>
+  </form>
+
+  <p role="alert">{{ actionError() }}</p>
+
+  @if (bookmarks.isLoading() && !bookmarks.hasValue()) {
+    <p class="state" role="status">Loading your reading list…</p>
+  } @else if (bookmarks.error()) {
+    <div class="state">
+      <p role="alert">Could not load your reading list. Check that the server is running, then try again.</p>
+      <button type="button" (click)="bookmarks.reload()">Try again</button>
+    </div>
+  } @else if (bookmarks.value()?.length === 0) {
+    <div class="state">
+      <h2>Nothing saved yet</h2>
+      <p>Save links here to read later. They stay in your list until you remove them.</p>
+      <button type="button" (click)="url.focus()">Add your first link</button>
+    </div>
+  } @else {
+    <ul>
+      @for (item of bookmarks.value(); track item.id) {
+        <li>
+          <a [href]="item.url">{{ item.url }}</a>
+          <button type="button" class="remove" (click)="remove(item.id)">Remove</button>
+        </li>
+      }
+    </ul>
+  }
+</main>
